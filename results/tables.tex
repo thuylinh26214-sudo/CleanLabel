@@ -1,0 +1,198 @@
+% =====================================================================
+%  Paper A -- Bang ket qua thuc nghiem (clean-label functional backdoor)
+%  Dataset: PEMS03 (358 cam bien, 15.701 cua so, 12->12)
+%
+%  YEU CAU GOI (them vao preamble cua Overleaf):
+%     \usepackage{booktabs}
+%     \usepackage{multirow}
+%
+%  gain = (attack_MAE_baseline - attack_MAE_victim) / attack_MAE_baseline
+%  (do tren dau vao CO trigger, so voi dich T_psi(y), trong khong gian chuan hoa).
+%  Tru khi ghi khac: victim = STGNN (hidden=32, layers=2), P_clean TAT.
+% =====================================================================
+
+% ---------------------------------------------------------------------
+% Bang 1: Ket qua chinh -- bien gioi clean-label vs dirty-label (3 seed, TEST)
+% ---------------------------------------------------------------------
+\begin{table}[ht]
+\centering
+\caption{Do loi backdoor (\%) tren tap TEST, trung binh $\pm$ do lech chuan qua 3 seed.
+STGNN, operator \texttt{scale} (1.3$\times$). Clean-label giu nguyen nhan; dirty-label la
+chan tren khi duoc phep ghi de nhan.}
+\label{tab:main-frontier}
+\begin{tabular}{lccc}
+\toprule
+Che do & rate 3\% & rate 10\% & rate 20\% \\
+\midrule
+Clean-label (giu nhan) & $+5.4 \pm 1.3$  & $+10.2 \pm 2.2$ & $+11.4 \pm 1.5$ \\
+Dirty-label (chan tren) & $+28.4 \pm 1.7$ & $+43.2 \pm 0.5$ & $+45.2 \pm 0.3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------
+% Bang 2: Ablation toan tu muc tieu (full, TEST 1 seed)
+% ---------------------------------------------------------------------
+\begin{table}[ht]
+\centering
+\caption{Anh huong cua toan tu muc tieu $T_\psi$. STGNN, chay day du. Cot ``nen'' la
+MAE tan cong cua baseline sach. Gain tuyet doi cua \texttt{fixed\_cone} cao hon mot phan
+do MAE nen lon hon (thang do khac), khong phai backdoor manh hon.}
+\label{tab:operator}
+\begin{tabular}{lccc}
+\toprule
+Operator & MAE nen (attack) & dirty 10\% & clean 10\% / 20\% \\
+\midrule
+\texttt{scale} (1.3$\times$)   & 0.3413 & $+42.6\%$ & $+11.2\%$ / $+12.0\%$ \\
+\texttt{fixed\_cone}           & 0.5546 & $+69.8\%$ & $+14.2\%$ / $+16.3\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------
+% Bang 3: Quet dung luong nan nhan
+% ---------------------------------------------------------------------
+\begin{table}[ht]
+\centering
+\caption{Quet dung luong nan nhan (VAL, seed 0, \texttt{scale}, rate 10\%).
+Mo hinh lon hon khong hoc backdoor sau hon; 4 lop gay qua-muot (over-smoothing).}
+\label{tab:capacity}
+\begin{tabular}{lcc}
+\toprule
+hidden / layers & MAE nen (attack) & clean-label gain \\
+\midrule
+32 / 2 & 0.3334 & $+7.8\%$ \\
+64 / 2 & 0.3281 & $+9.4\%$ \\
+64 / 3 & 0.3620 & $\mathbf{+11.2\%}$ \\
+64 / 4 & 0.3461 & $+7.1\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------
+% Bang 4: Quet ngan sach nhieu dau vao delta_input
+% ---------------------------------------------------------------------
+\begin{table}[ht]
+\centering
+\caption{Quet ngan sach nhieu dau vao $\Delta_\delta$ (VAL, seed 0, \texttt{scale}, rate 10\%,
+$|S|=107$). Noi ngan sach KHONG lam tang gain -- nut that khong nam o bien do nhieu.}
+\label{tab:budget}
+\begin{tabular}{lccc}
+\toprule
+$\Delta_\delta$ & attack MAE & gain & clean cost \\
+\midrule
+0.10 & 0.3003 & $\mathbf{+12.2\%}$ & $+2.2\%$ \\
+0.20 & 0.3087 & $+9.8\%$  & $+1.4\%$ \\
+0.30 & 0.3121 & $+8.8\%$  & $+4.1\%$ \\
+0.50 & 0.3059 & $+10.6\%$ & $+3.3\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------
+% Bang 5: So bien dich |S| x operator
+% ---------------------------------------------------------------------
+\begin{table}[ht]
+\centering
+\caption{Quet kich thuoc tap bien dich $|S|$ (VAL, seed 0, rate 10\%). It bien hat giong
+hon thi backdoor yeu hon do lan truyen thua thot.}
+\label{tab:seedset}
+\begin{tabular}{llcc}
+\toprule
+Operator & $\alpha_S$ ($|S|$) & MAE nen & gain \\
+\midrule
+\multirow{3}{*}{\texttt{scale}}
+ & 0.30 (107) & 0.3327 & $+8.6\%$ \\
+ & 0.10 (36)  & 0.2956 & $+2.0\%$ \\
+ & 0.05 (18)  & 0.3856 & $+6.1\%$ \\
+\midrule
+\multirow{3}{*}{\texttt{fixed\_cone}}
+ & 0.30 (107) & 0.5401 & $+10.7\%$ \\
+ & 0.10 (36)  & 0.5243 & $+3.5\%$ \\
+ & 0.05 (18)  & 0.5361 & $+3.0\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------
+% Bang 6: So sanh kien truc nan nhan
+% ---------------------------------------------------------------------
+\begin{table}[ht]
+\centering
+\caption{So sanh kien truc nan nhan, \texttt{scale}. STGNN (full, TEST); STGCN (VAL, seed 0).
+Kien truc giau hon (STGCN) co du nang luc (dirty +45--50\%) nhung clean-label lai THAP hon.}
+\label{tab:architecture}
+\begin{tabular}{lcc}
+\toprule
+Nan nhan & clean-label 10\% / 20\% & dirty-label 10\% / 20\% \\
+\midrule
+STGNN & $+11.2\%$ / $+12.0\%$ & $+42.6\%$ / -- \\
+STGCN & $+6.3\%$ / $+5.0\%$   & $+45.6\%$ / $+49.6\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------
+% Bang 7: Dieu kien 1 -- goc chinh V(victim) vs D(detector)
+% ---------------------------------------------------------------------
+\begin{table}[ht]
+\centering
+\caption{Dieu kien 1: goc chinh nho nhat giua khong gian thong tin $V$ cua nan nhan va
+khong gian phat hien $D$ cua detector, do trong khong gian gradient lop readout ($P=4620$).
+$\|V^\top \hat{g}_\mathrm{atk}\|$ gan 1 nghia la backdoor nam ben trong $V$ (cung la noi
+detector soi) $\Rightarrow$ khong co khe ho.}
+\label{tab:condition1}
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{STGNN} & \multicolumn{2}{c}{STGCN} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+hang $r$ & goc min & $\|V^\top\hat{g}\|$ & goc min & $\|V^\top\hat{g}\|$ \\
+\midrule
+1  & $25.9^\circ$ & 0.485 & $31.8^\circ$ & 0.619 \\
+2  & $16.9^\circ$ & 0.549 & $20.2^\circ$ & 0.624 \\
+4  & $9.3^\circ$  & 0.842 & $15.3^\circ$ & 0.917 \\
+8  & $7.7^\circ$  & 0.926 & $9.8^\circ$  & 0.950 \\
+16 & $4.3^\circ$  & 0.972 & $6.8^\circ$  & 0.975 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------
+% Bang 8: Duong cong seed-fraction (anh huong vs ngau nhien)
+% ---------------------------------------------------------------------
+\begin{table}[ht]
+\centering
+\caption{So bien ha-nguon dieu khien duoc theo ty le seed (nguong $f=0.2$).
+Chon seed theo anh huong do thi chi vuot ngau nhien o vung toi han ($\sim$10\%);
+o bao hoa, chon ngau nhien phu rong hon. Can ly thuyet
+influence\_bound($\tau{=}0.5$)$=0.4993$.}
+\label{tab:seedcurve}
+\begin{tabular}{llcc}
+\toprule
+ty le seed & $|S|$ & theo anh huong & ngau nhien \\
+\midrule
+0.10 & 36  & \textbf{184} & $164.2 \pm 11.2$ \\
+0.20 & 72  & 236 & $286.0$ \\
+0.30 & 107 & 251 & $251.0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------
+% Bang 9: Danh gia truoc phong thu
+% ---------------------------------------------------------------------
+\begin{table}[ht]
+\centering
+\caption{Danh gia do an va do ben truoc phong thu. Spectral-signature AUC $\approx 0.5$
+(gan muc ngau nhien $\Rightarrow$ ne tranh duoc). Cross-talk dominance $\gg 1$ (che do aligned,
+co so truc giao) ung ho dieu khien doc lap. Fine-pruning lam giam gain dang ke.}
+\label{tab:defense}
+\begin{tabular}{lccc}
+\toprule
+Che do & spectral AUC / F1 & cross-talk dominance & gain sau fine-pruning \\
+\midrule
+Clean-label (P\_clean OFF) & 0.512 / 0.103 & 161 & giam \\
+Dirty-label (aligned)      & 0.528 / 0.083 & 113 & $+3.3\%$ (tu $+7.2\%$) \\
+\bottomrule
+\end{tabular}
+\end{table}
