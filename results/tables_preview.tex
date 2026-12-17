@@ -1,0 +1,33 @@
+% =====================================================================
+%  FILE XEM THỬ ĐỨNG-MỘT-MÌNH -- biên dịch trực tiếp để xem 9 bảng.
+%  Trên Overleaf: để engine mặc định (pdfLaTeX) rồi bấm Recompile.
+%  (Nếu muốn dùng XeLaTeX/LuaLaTeX, xem hướng dẫn trong tables.tex.)
+%
+%  Khi đưa vào BÀI CHÍNH: KHÔNG dùng file này; chỉ cần
+%     \input{tables.tex}
+%  và thêm các gói trong preamble như ghi ở đầu tables.tex.
+% =====================================================================
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}     % đọc UTF-8
+\usepackage[T5]{fontenc}        % bảng mã font tiếng Việt (vntex)
+\usepackage[vietnamese]{babel}  % ngắt từ + đổi "Table" -> "Bảng"
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[margin=2.2cm]{geometry}
+
+\title{Paper A -- Bảng kết quả thực nghiệm}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent
+Tài liệu này tổng hợp chín bảng kết quả của Paper A trên bộ dữ liệu PEMS03
+(tấn công cửa hậu giữ nguyên nhãn, mục tiêu theo hàm). Mỗi bảng ghi rõ thí nghiệm
+tương ứng và tên tệp log nguồn trong thư mục \texttt{results/logs/}.
+
+\input{tables.tex}
+
+\end{document}
