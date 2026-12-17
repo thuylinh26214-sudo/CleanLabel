@@ -1,0 +1,19 @@
+device=cuda dataset=PEMS03 operator=scale clean_label=False
+N=358 windows(train)=15701
+warming up surrogate...
+target vars |S|=107 (alpha_s=0.3); influence seed-fraction bound=0.4993324264089625
+training trigger generator (functional target + spectral stealth)...
+injecting clean-label poison (gradient matching + P_clean projection)...
+poisoned 471 windows (alpha_t=0.03)
+training fresh victim on poisoned data...
+training baseline victim on clean data...
+
+==== RESULTS ====
+clean  MAE 0.1276 | RMSE 0.2037   (clean-trained baseline: 0.1230 | 0.1975)
+attack MAE 0.2953 | RMSE 0.3934   (clean-trained baseline: 0.3060 | 0.4153)
+backdoor gain +0.0107 attack MAE vs baseline (+3.5%; <= 0 means no backdoor effect)
+cross-talk: {'diag_mean': 0.6150802373886108, 'offdiag_mean': 0.5988837480545044, 'dominance': 1.027044415473938}
+spectral-signature defense: AUC 0.497 F1 0.000 (0.5 / low = evaded)
+after fine-pruning: attack MAE 0.3217 (vs 0.2953 before; pruned baseline 0.3229); backdoor gain +0.0012
+
+[exited with code 0]

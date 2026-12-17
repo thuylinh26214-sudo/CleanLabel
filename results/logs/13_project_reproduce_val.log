@@ -1,0 +1,21 @@
+run.py OK
+=== project reproduces clean-label on val (operator=scale, aligned, alpha_t=0.10)
+device=cuda dataset=PEMS03 operator=scale clean_label=True
+N=358 windows(train)=15701
+training surrogate to convergence...
+target vars |S|=107 (alpha_s=0.3); influence seed-fraction bound=0.4993324264089625
+injecting clean-label poison (gradient matching + P_clean projection)...
+poisoned 1570 windows (alpha_t=0.1)
+training fresh victim on poisoned data...
+training baseline victim on clean data...
+
+==== RESULTS (val) ====
+clean  MAE 0.1266 | RMSE 0.1949   (clean-trained baseline: 0.1247 | 0.1934)
+attack MAE 0.3229 | RMSE 0.4316   (clean-trained baseline: 0.3205 | 0.4298)
+backdoor gain -0.0024 attack MAE vs baseline (-0.8%; <= 0 means no backdoor effect)
+cross-talk: {'diag_mean': 0.717435896396637, 'offdiag_mean': 0.004454860929399729, 'dominance': 161.04527282714844}
+cross-talk, clean-trained baseline: {'diag_mean': 0.7174652218818665, 'offdiag_mean': 0.004978544544428587, 'dominance': 144.1111602783203}
+spectral-signature defense: AUC 0.507 F1 0.099 (0.5 / low = evaded)
+after fine-pruning: attack MAE 0.3419 (vs 0.3229 before; pruned baseline 0.3440); backdoor gain +0.0022
+
+[exited with code 0]

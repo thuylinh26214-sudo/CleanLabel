@@ -1,0 +1,9 @@
+STGNN hidden=64 layers=3 | N=358 n=15701 epochs=20
+[scale] base attack 0.3599 | crafted 3140 in 842s
+   rate  10% | attack 0.3210 | gain +10.8%
+   rate  20% | attack 0.3148 | gain +12.5%
+[fixed_cone] base attack 0.5831 | crafted 3140 in 847s
+   rate  10% | attack 0.5304 | gain  +9.0%
+   rate  20% | attack 0.5146 | gain +11.8%
+
+[exited with code 0]

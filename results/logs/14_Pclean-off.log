@@ -1,0 +1,7 @@
+=== P_clean OFF (contribution b disabled)
+clean  MAE 0.1279 | RMSE 0.1979   (clean-trained baseline: 0.1258 | 0.1950)
+backdoor gain +0.0350 attack MAE vs baseline (+10.7%; <= 0 means no backdoor effect)
+spectral-signature defense: AUC 0.512 F1 0.103 (0.5 / low = evaded)
+after fine-pruning: attack MAE 0.3220 (vs 0.2929 before; pruned baseline 0.3411); backdoor gain +0.0191
+
+[exited with code 0]
