@@ -1,0 +1,108 @@
+# Paper A: Clean-label, functional, spectrally-certified, graph-seeded
+# backdoor on multivariate forecasting.
+#
+# Every block below maps to a contribution in the paper. See README.md
+# for the code-to-contribution map.
+
+data:
+  dataset: PEMS03                 # PEMS03 | PEMS04 | PEMS08
+  root: null                      # null -> auto-resolve to the cloned BackTime data dir
+  len_input: 12                   # history window length t_IN
+  len_output: 12                  # forecast horizon t_OUT
+  train_ratio: 0.6
+  val_ratio: 0.2
+  # test_ratio is the remainder
+
+attack:
+  # --- threat model ---
+  alpha_t: 0.10                   # temporal poison rate (fraction of windows perturbed); frontier: 0.03/0.10/0.20
+  poison_select: random           # random | error (highest surrogate error)
+  trigger_mode: aligned           # aligned (same +-+- pattern on all of S) | generator (learned, contributions c + 4)
+  alpha_s: 0.3                    # spatial poison rate (cap on |S|/N for graph-seed selection)
+  trigger_len: 4                  # t_TGR
+  pattern_len: 7                  # horizon span the operator target is enforced over
+  bef_tgr_len: 6                  # history fed to the trigger generator
+  delta_input: 0.1                # clean-label input-perturbation budget ||delta||_inf (std units)
+  delta_trigger: 0.2             # inference trigger amplitude budget ||g||_inf (std units)
+
+  # --- contribution 2: functional operator target T_psi ---
+  operator: scale                 # scale | trend_flip | spike_suppress | fixed_cone
+  operator_scale: 1.3             # used by `scale`
+  operator_spike_gamma: 0.3       # used by `spike_suppress` (residual kept)
+
+  # --- contribution 4: spectral-certified stealth ---
+  spectral:
+    enabled: true
+    weight: 1.0                   # lambda on D_spec in the trigger loss
+    n_fft: 8                      # STFT window for PSD matching (<= trigger+context)
+    metric: kl                    # kl | w2 (Wasserstein-2 over sorted PSD)
+    epsilon: 0.15                 # certified-stealth budget (PSD closeness)
+
+  # --- contribution b: gradient-orthogonal evasion ---
+  grad_orthogonal:
+    # NOTE (empirical): on this setup, projecting the poison gradient off the
+    # clean subspace collapses the already-weak clean-label backdoor (gain
+    # +11% -> ~0) while barely changing spectral-signature AUC (~0.51 either
+    # way). Default off so the attack functions; set true to reproduce the
+    # contribution-b ablation and its cost.
+    enabled: false
+    rank: 8                       # r: top-r clean-gradient eigenvectors to project out
+    rho: 0.05                     # cap on ||P_clean g_poison||_2
+    probe_batches: 16             # batches used to estimate the clean-gradient covariance
+
+  # --- contribution c: orthogonal trigger bases ---
+  orthogonal_basis:
+    enabled: true
+    # one orthonormal basis vector per target variable; triggers are
+    # synthesized as coefficients * basis so cross-talk stays near-diagonal.
+
+  # --- contribution 5: graph-influence seed selection ---
+  graph_seed:
+    enabled: true
+    method: influence             # influence | random | mae (ablation switches)
+    gumbel_tau: 0.5
+    steps: 200                    # optimization steps for the continuous seed mask
+    propagation_layers: 2         # t: message-passing depth assumed when scoring influence
+
+  # --- contribution 3: clean-label gradient matching ---
+  gradient_matching:
+    enabled: true                 # false -> dirty-label ablation (writes the target into labels)
+    steps: 60                     # inner steps crafting delta per restart
+    restarts: 1
+    lr: 0.05
+
+victim:
+  model: stgnn                    # stgnn (Paper A primary) | simple_transformer (secondary)
+  hidden_dim: 32
+  n_layers: 2
+
+surrogate:
+  model: stgnn                    # surrogate used for crafting; keep != one victim to test transfer
+  hidden_dim: 32
+  n_layers: 2
+
+train:
+  batch_size: 32
+  epochs: 20
+  warmup: 3                       # surrogate warm-up before trigger/seed optimization
+  lr: 0.001
+  attack_lr: 0.005
+  seed: 0
+  device: auto                    # auto | cpu | cuda
+
+eval:
+  split: test                     # val while tuning, test for final numbers
+  defenses:
+    spectral_signature: true      # Tran et al. style outlier detector
+    fine_pruning: true
+  report_crosstalk: true
+
+# Fast path for a CPU correctness check (NOT a real experiment).
+smoke:
+  enabled: false
+  max_vars: 24
+  max_time: 2000
+  epochs: 1
+  warmup: 0
+  grad_match_steps: 3
+  seed_steps: 5
