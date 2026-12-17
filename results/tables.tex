@@ -18,6 +18,10 @@
 %         \usepackage{booktabs}
 %         \usepackage{multirow}
 %
+%  CHÚ THÍCH THANG ĐO: phần giải thích từng thang đo (gain, MAE tấn công, góc chính,
+%  cross-talk dominance, AUC...) nằm ở file metrics_notation.tex -- hãy
+%  \input{metrics_notation.tex} TRƯỚC \input{tables.tex}, và thêm \usepackage{amsmath}.
+%
 %  gain = (attack_MAE_baseline - attack_MAE_victim) / attack_MAE_baseline
 %  (đo trên đầu vào CÓ trigger, so với đích T_psi(y), trong không gian chuẩn hoá).
 %  Trừ khi ghi khác: victim = STGNN (hidden=32, layers=2), P_clean TẮT.

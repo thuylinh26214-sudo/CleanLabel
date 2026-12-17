@@ -12,6 +12,7 @@
 \usepackage[utf8]{inputenc}     % đọc UTF-8
 \usepackage[T5]{fontenc}        % bảng mã font tiếng Việt (vntex)
 \usepackage[vietnamese]{babel}  % ngắt từ + đổi "Table" -> "Bảng"
+\usepackage{amsmath}            % công thức trong phần chú thích thang đo
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage[margin=2.2cm]{geometry}
@@ -27,6 +28,8 @@
 Tài liệu này tổng hợp chín bảng kết quả của Paper A trên bộ dữ liệu PEMS03
 (tấn công cửa hậu giữ nguyên nhãn, mục tiêu theo hàm). Mỗi bảng ghi rõ thí nghiệm
 tương ứng và tên tệp log nguồn trong thư mục \texttt{results/logs/}.
+
+\input{metrics_notation.tex}
 
 \input{tables.tex}
 
