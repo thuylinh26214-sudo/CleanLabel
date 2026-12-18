@@ -15,7 +15,7 @@ data:
 
 attack:
   # --- threat model ---
-  alpha_t: 0.10                   # temporal poison rate (fraction of windows perturbed); frontier: 0.03/0.10/0.20
+  alpha_t: 0.03                   # temporal poison rate; matched to BackTime train_config for fair comparison (sweep 0.03/0.10/0.20 for the frontier)
   poison_select: random           # random | error (highest surrogate error)
   trigger_mode: aligned           # aligned (same +-+- pattern on all of S) | generator (learned, contributions c + 4)
   alpha_s: 0.3                    # spatial poison rate (cap on |S|/N for graph-seed selection)
@@ -82,11 +82,11 @@ surrogate:
   n_layers: 2
 
 train:
-  batch_size: 32
-  epochs: 20
-  warmup: 3                       # surrogate warm-up before trigger/seed optimization
-  lr: 0.001
-  attack_lr: 0.005
+  batch_size: 64                  # matched to BackTime train_config (shared training protocol)
+  epochs: 100                     # matched to BackTime train_config
+  warmup: 10                      # matched to BackTime train_config; surrogate warm-up before trigger/seed optimization
+  lr: 0.0001                      # matched to BackTime train_config
+  attack_lr: 0.005                # already equal to BackTime
   seed: 0
   device: auto                    # auto | cpu | cuda
 
@@ -95,6 +95,7 @@ eval:
   defenses:
     spectral_signature: true      # Tran et al. style outlier detector
     fine_pruning: true
+    motif: true                   # matrix-profile detector (ablation 1: catches a fixed repeated pattern)
   report_crosstalk: true
 
 # Fast path for a CPU correctness check (NOT a real experiment).

@@ -11,3 +11,11 @@ venv/
 Thumbs.db
 .idea/
 .vscode/
+
+# Large binaries — keep on disk to run, fetch separately; do NOT version here.
+# (data/PEMS03/PEMS03.npz was committed earlier and stays tracked; these rules
+#  only stop NEW large files such as BackTime-main/data/PEMS04,PEMS08 and *.pth)
+*.npz
+*.pth
+*.pt
+*.ckpt

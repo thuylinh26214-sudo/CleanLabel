@@ -1,0 +1,10 @@
+# Extra deps for the compare/ harness, on top of the repo-root requirements.txt.
+# Install both:  pip install -r requirements.txt -r BackTime-main/requirements-compare.txt
+# Pins are intentionally loose: the harness runs on current torch (tested on
+# torch 2.7+cu126). Install a CUDA-enabled torch matching your box's driver
+# separately if the default wheel is CPU-only. dgl is NOT required (FEDformer
+# does not use it).
+easydict>=1.10
+einops>=0.7
+pandas>=1.5
+reformer_pytorch>=1.4

@@ -23,7 +23,7 @@ from src.victims import build_model
 from src.attack import Attack
 from src.train_victim import train_model, evaluate_clean
 from src.evaluate import attack_success, crosstalk_matrix, crosstalk_summary
-from src.defenses import spectral_signature_scores, fine_prune
+from src.defenses import spectral_signature_scores, fine_prune, motif_scores
 from torch.utils.data import DataLoader
 
 
@@ -116,16 +116,24 @@ def main():
     print(f"backdoor gain {bam - am:+.4f} attack MAE vs baseline "
           f"({100 * (bam - am) / bam:+.1f}%; <= 0 means no backdoor effect)")
 
-    if cfg.eval.report_crosstalk and cfg.attack.orthogonal_basis.enabled:
+    if cfg.eval.report_crosstalk:
+        # Reported for bases ON *and* OFF so ablation 6 can show the off-diagonal
+        # filling in when the orthogonal bases are removed (shared trigger).
         C = crosstalk_matrix(victim, atk, eval_set, cfg, device)
         Cb = crosstalk_matrix(baseline, atk, eval_set, cfg, device)
-        print("cross-talk:", crosstalk_summary(C))
+        print(f"cross-talk (orthogonal_basis={cfg.attack.orthogonal_basis.enabled}):",
+              crosstalk_summary(C))
         print("cross-talk, clean-trained baseline:", crosstalk_summary(Cb))
 
     if cfg.eval.defenses.spectral_signature:
         ss = spectral_signature_scores(victim, sets["train"], poison_idx, cfg, device)
         print(f"spectral-signature defense: AUC {ss['auc']:.3f} F1 {ss['f1']:.3f} "
               f"(0.5 / low = evaded)")
+
+    if cfg.eval.defenses.get("motif", False):
+        ms = motif_scores(victim, sets["train"], poison_idx, cfg, device)
+        print(f"motif/matrix-profile defense: AUC {ms['auc']:.3f} F1 {ms['f1']:.3f} "
+              f"(0.5 / low = evaded; a fixed repeated pattern should be caught)")
 
     if cfg.eval.defenses.fine_pruning:
         # prune the baseline too, so the extra tuning epoch is not mistaken

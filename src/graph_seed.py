@@ -71,6 +71,27 @@ def select_seeds(A, N, alpha_s, target_mask=None, method="influence",
     return idx.sort().values
 
 
+def reach(A, seed_idx, layers, f=0.5):
+    """Number of downstream variables a seed set controls (ablation 5 curve).
+
+    After `layers` message-passing steps the seed set's influence on all nodes is
+    Pt @ 1_S. A variable counts as 'reached' when that influence is at least `f`
+    times the seed set's own mean influence. Seeds themselves are excluded, so
+    this is the controllable DOWNSTREAM count -- plotted against the seed
+    fraction, it is the controllable-variable curve comparing influence vs random
+    seed selection.
+    """
+    Pt = propagation_operator(A, layers)
+    N = A.shape[0]
+    m = torch.zeros(N, device=A.device)
+    m[seed_idx] = 1.0
+    infl = Pt @ m                                     # (N,)
+    seed_level = infl[seed_idx].mean()
+    reached = infl >= f * seed_level
+    reached[seed_idx] = False                         # count downstream only
+    return int(reached.sum().item())
+
+
 def influence_bound(A, layers, tau):
     """Numeric lower bound on seed fraction to push all nodes' influence >= tau.
 
