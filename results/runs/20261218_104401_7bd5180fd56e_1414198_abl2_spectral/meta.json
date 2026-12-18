@@ -1,0 +1,16 @@
+{
+  "tag": "abl2_spectral",
+  "config": "configs/paperA.yaml",
+  "overrides": [
+    "attack.trigger_mode=generator",
+    "attack.spectral.enabled=true"
+  ],
+  "smoke": false,
+  "git_sha": "1414198",
+  "git_dirty": true,
+  "host": "7bd5180fd56e",
+  "date": "2026-12-18T10:44:01",
+  "python": "3.12.16",
+  "torch": "2.16.0+cu132",
+  "device_requested": "auto"
+}
