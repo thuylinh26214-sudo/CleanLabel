@@ -12,10 +12,8 @@ Thumbs.db
 .idea/
 .vscode/
 
-# Large binaries — keep on disk to run, fetch separately; do NOT version here.
-# (data/PEMS03/PEMS03.npz was committed earlier and stays tracked; these rules
-#  only stop NEW large files such as BackTime-main/data/PEMS04,PEMS08 and *.pth)
-*.npz
+# Large binaries. Datasets (*.npz) are versioned via Git LFS (see .gitattributes),
+# so they travel with a clone. Model checkpoints are NOT versioned.
 *.pth
 *.pt
 *.ckpt
