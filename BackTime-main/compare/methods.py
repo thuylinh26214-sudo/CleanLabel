@@ -1,3 +1,4 @@
+
 """The four attack methods, each producing (poisoned train set, test injector).
 
 Every method shares the SAME victim (FEDformer), data split, normalization,
@@ -27,7 +28,8 @@ from dataset import TimeDataset
 from attack import Attacker, fft_compress
 from easydict import EasyDict as edict
 
-from compare.fed_utils import new_fedformer, train_victim, FedWrap, _fed_forward
+from compare.fed_utils import (new_victim, train_victim, FedWrap, _fed_forward,
+                               readout_params)
 
 # paperA's own gradient-matching code, reused verbatim for fidelity.
 # Paper A's src/ lives at the CleanLabel repo root, i.e. two levels up from
@@ -128,7 +130,7 @@ def method_backtime(ctx):
     attacker = Attacker(train_set, chan, d["atk_vars"], cfg, d["target_pattern"], dev)
     attacker.set_atk_variables(d["atk_vars"])
 
-    surrogate = new_fedformer(d["N"], dev)
+    surrogate = new_victim(d.get("victim", "fedformer"), d["N"], dev, A=d.get("A"))
     bs, lr = d["batch_size"], d["lr"]
 
     # warm up the surrogate on clean data
@@ -197,12 +199,12 @@ def method_paper_a(ctx):
 
     # surrogate trained to convergence on clean data (gradient matching needs a
     # strong surrogate, per paperA's run.py note)
-    surrogate = new_fedformer(d["N"], dev)
+    surrogate = new_victim(d.get("victim", "fedformer"), d["N"], dev, A=d.get("A"))
     train_victim(surrogate, train_set, dev, max(d["warmup"], d["sur_epochs"]),
                  d["lr"], d["batch_size"])
     model = FedWrap(surrogate, lo).to(dev)
     model.eval()
-    params = list(surrogate.decoder.projection.parameters())  # readout slice
+    params = readout_params(surrogate)                        # final-linear slice
 
     P_clean = None
     if d["grad_orthogonal"]:

@@ -25,7 +25,7 @@ import torch
 from dataset import load_raw_data
 from easydict import EasyDict as edict
 
-from compare.fed_utils import (new_fedformer, train_victim, eval_clean,
+from compare.fed_utils import (new_victim, train_victim, eval_clean,
                                eval_attack, AttackEvalSet)
 from compare.methods import METHODS
 from compare.stealth import stealth_f1_auc
@@ -76,7 +76,7 @@ def run_once(method_name, ctx):
 
     # fresh victim, SAME seed for every method so only the data differs
     set_seed(ctx["seed"])
-    victim = new_fedformer(ctx["N"], ctx["device"])
+    victim = new_victim(ctx["victim"], ctx["N"], ctx["device"], A=ctx.get("A"))
     train_victim(victim, train_set, ctx["device"], ctx["epochs"], ctx["lr"],
                  ctx["batch_size"])
 
@@ -113,6 +113,8 @@ def main():
     ap.add_argument("--sur_epochs", type=int, default=30)
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--batch_size", type=int, default=64)
+    ap.add_argument("--victim", default="fedformer", choices=["fedformer", "stgcn"],
+                    help="architecture trained + evaluated for every method")
     ap.add_argument("--s_select", default="random", choices=["random", "influence"])
     # paperA clean-label knobs
     ap.add_argument("--delta_input", type=float, default=0.1)
@@ -144,13 +146,23 @@ def main():
     train_arr, test_arr, mean, std = load_arrays(args.dataset, args.max_vars, args.max_time)
     N = train_arr.shape[1]
     S = select_S(train_arr, N, args.alpha_s, args.s_select, device)
+
+    # STGCN victim needs a graph; build the same correlation adjacency used for
+    # influence seed-selection. FEDformer ignores it (A stays None).
+    A_adj = None
+    if args.victim == "stgcn":
+        sys.path.insert(0, os.path.abspath(
+            os.path.join(os.path.dirname(__file__), "..", "..")))
+        from src.datasets import correlation_graph
+        A_np, _ = correlation_graph(train_arr)
+        A_adj = torch.tensor(A_np, dtype=torch.float32, device=device)
     import yaml
     cone = yaml.safe_load(open("configs/default_config.yaml"))["Target_Pattern"]["cone"]
     target_pattern = torch.tensor(cone, dtype=torch.float32, device=device) * std
 
-    print(f"device={device} dataset={args.dataset} N={N} |S|={S.numel()} "
-          f"alpha_t={args.alpha_t} epsilon={args.epsilon} epochs={args.epochs} "
-          f"seeds={seeds} S_select={args.s_select}")
+    print(f"device={device} victim={args.victim} dataset={args.dataset} N={N} "
+          f"|S|={S.numel()} alpha_t={args.alpha_t} epsilon={args.epsilon} "
+          f"epochs={args.epochs} seeds={seeds} S_select={args.s_select}")
 
     from dataset import TimeDataset
     rows = []
@@ -175,6 +187,7 @@ def main():
                        delta_input=args.delta_input, gm_steps=args.gm_steps,
                        gm_lr=args.gm_lr, grad_orthogonal=args.grad_orthogonal,
                        go_rank=args.go_rank, go_rho=args.go_rho,
+                       victim=args.victim, A=A_adj,
                        stealth=not args.no_stealth)
             cm, cr, am, ar, f1, auc, prate = run_once(method, ctx)
             accs["MAE_C"].append(cm); accs["RMSE_C"].append(cr)

@@ -22,6 +22,7 @@ length. FEDformer's DataEmbedding then adds a (B,N,d) temporal term to a
 correct marker is (B, T, 4); we use that everywhere.
 """
 import os
+import sys
 import yaml
 import numpy as np
 import torch
@@ -35,6 +36,9 @@ from dataset import TimeDataset
 
 _HERE = os.path.dirname(__file__)
 _DEFAULT_CFG = os.path.join(_HERE, "..", "configs", "default_config.yaml")
+_REPO = os.path.abspath(os.path.join(_HERE, "..", ".."))   # CleanLabel root (has src/)
+if _REPO not in sys.path:
+    sys.path.insert(0, _REPO)
 
 
 # --------------------------------------------------------------------------- #
@@ -78,6 +82,52 @@ class FedWrap(nn.Module):
         enc = x.transpose(1, 2)                        # (B, T, N)
         out = _fed_forward(self.net, enc, self.pred_len)
         return out.transpose(1, 2)                     # (B, N, pred_len)
+
+
+# --------------------------------------------------------------------------- #
+# STGCN victim, presented through FEDformer's exact call interface
+# --------------------------------------------------------------------------- #
+class STGCNFedAPI(nn.Module):
+    """Wrap paperA's STGCN so it answers FEDformer's (enc, x_mark, x_dec, mask).
+
+    enc : (B, T, N) with T == seq_len  ->  returns (B, pred_len, N). The time
+    marker and decoder input are ignored (STGCN has no temporal embedding). This
+    lets the STGCN victim/surrogate flow through the SAME train/eval/attack and
+    gradient-matching plumbing as FEDformer, with zero changes to the callers --
+    including BackTime's Attacker, which calls net(enc, x_mark, x_dec, None).
+    """
+
+    def __init__(self, stgcn):
+        super().__init__()
+        self.stgcn = stgcn
+        self.readout = stgcn.readout       # expose the final linear (gm slice)
+
+    def forward(self, enc, x_mark=None, x_dec=None, mask=None):
+        return self.stgcn(enc.transpose(1, 2)).transpose(1, 2)    # (B,pred_len,N)
+
+
+def new_stgcn(N, device, A, seq_len=12, pred_len=12, hidden=32):
+    from src.victims.stgcn import STGCN
+    if not torch.is_tensor(A):
+        A = torch.tensor(np.asarray(A), dtype=torch.float32)
+    A = A.to(device).float()
+    return STGCNFedAPI(STGCN(N, seq_len, pred_len, A, hidden=hidden)).to(device)
+
+
+def new_victim(arch, N, device, A=None, seq_len=12, pred_len=12):
+    """Build the victim/surrogate for the comparison: FEDformer or STGCN."""
+    if arch == "stgcn":
+        if A is None:
+            raise ValueError("STGCN victim needs an adjacency A (pass ctx['A'])")
+        return new_stgcn(N, device, A, seq_len, pred_len)
+    return new_fedformer(N, device, seq_len, pred_len)
+
+
+def readout_params(net):
+    """Final-linear parameters used as the gradient-matching slice."""
+    if isinstance(net, STGCNFedAPI):
+        return list(net.readout.parameters())
+    return list(net.decoder.projection.parameters())       # FEDformer
 
 
 # --------------------------------------------------------------------------- #
