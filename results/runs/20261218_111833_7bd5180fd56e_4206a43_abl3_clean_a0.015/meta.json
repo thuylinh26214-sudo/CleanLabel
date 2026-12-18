@@ -1,0 +1,16 @@
+{
+  "tag": "abl3_clean_a0.015",
+  "config": "configs/paperA.yaml",
+  "overrides": [
+    "attack.alpha_t=0.015",
+    "attack.gradient_matching.enabled=true"
+  ],
+  "smoke": false,
+  "git_sha": "4206a43",
+  "git_dirty": true,
+  "host": "7bd5180fd56e",
+  "date": "2026-12-18T11:18:33",
+  "python": "3.12.16",
+  "torch": "2.16.0+cu132",
+  "device_requested": "auto"
+}

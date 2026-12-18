@@ -1,0 +1,21 @@
+[run] saving to /workspace/CleanLabel/results/runs/20261218_113210_7bd5180fd56e_4206a43-dirty_abl3_clean_a0.03
+device=cuda dataset=PEMS03 operator=scale clean_label=True
+N=358 windows(train)=15701
+training surrogate to convergence...
+target vars |S|=107 (alpha_s=0.3); influence seed-fraction bound=0.4993323669633805
+injecting clean-label poison (gradient matching + P_clean projection)...
+poisoned 471 windows (alpha_t=0.03)
+training fresh victim on poisoned data...
+training baseline victim on clean data...
+
+==== RESULTS (test) ====
+clean  MAE 0.1245 | RMSE 0.2013   (clean-trained baseline: 0.1269 | 0.2033)
+attack MAE 0.3262 | RMSE 0.4342   (clean-trained baseline: 0.3335 | 0.4397)
+backdoor gain +0.0073 attack MAE vs baseline (+2.2%; <= 0 means no backdoor effect)
+cross-talk (orthogonal_basis=True): {'diag_mean': 0.7530389428138733, 'offdiag_mean': 0.006618306506425142, 'dominance': 113.78104400634766}
+cross-talk, clean-trained baseline: {'diag_mean': 0.6455124020576477, 'offdiag_mean': 0.00529020931571722, 'dominance': 122.01997375488281}
+spectral-signature defense: AUC 0.474 F1 0.032 (0.5 / low = evaded)
+motif/matrix-profile defense: AUC 0.421 F1 0.180 (0.5 / low = evaded; a fixed repeated pattern should be caught)
+after fine-pruning: attack MAE 0.3316 (vs 0.3262 before; pruned baseline 0.3358); backdoor gain +0.0042
+
+[run] results saved -> /workspace/CleanLabel/results/runs/20261218_113210_7bd5180fd56e_4206a43-dirty_abl3_clean_a0.03

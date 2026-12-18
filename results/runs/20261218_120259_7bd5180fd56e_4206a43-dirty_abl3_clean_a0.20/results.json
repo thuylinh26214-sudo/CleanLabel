@@ -1,0 +1,41 @@
+{
+  "split": "test",
+  "dataset": "PEMS03",
+  "operator": "scale",
+  "clean_label": true,
+  "seed": 0,
+  "alpha_t": 0.2,
+  "alpha_s": 0.3,
+  "n_poison": 3140,
+  "clean_mae": 0.12753205001354218,
+  "clean_rmse": 0.2044706642627716,
+  "clean_mae_baseline": 0.12684136629104614,
+  "clean_rmse_baseline": 0.20359264314174652,
+  "attack_mae": 0.3097977042198181,
+  "attack_rmse": 0.4150010347366333,
+  "attack_mae_baseline": 0.3328627347946167,
+  "attack_rmse_baseline": 0.4391661584377289,
+  "backdoor_gain_mae": 0.023065030574798584,
+  "orthogonal_basis": true,
+  "crosstalk": {
+    "diag_mean": 0.6348346471786499,
+    "offdiag_mean": 0.002630450762808323,
+    "dominance": 241.33970642089844
+  },
+  "crosstalk_baseline": {
+    "diag_mean": 0.6507866382598877,
+    "offdiag_mean": 0.005299496464431286,
+    "dominance": 122.8013687133789
+  },
+  "spectral_signature": {
+    "auc": 0.5005807455794069,
+    "f1": 0.19936305732484078
+  },
+  "motif": {
+    "auc": NaN,
+    "f1": NaN
+  },
+  "attack_mae_pruned": 0.3086824417114258,
+  "attack_mae_baseline_pruned": 0.3348497152328491,
+  "backdoor_gain_mae_pruned": 0.02616727352142334
+}
