@@ -1,0 +1,28 @@
+{
+  "tag": "dirty_al_a0.03_d0.2",
+  "config": "configs/paperA.yaml",
+  "overrides": [
+    "train.seed=42",
+    "train.epochs=40",
+    "train.warmup=5",
+    "eval.split=val",
+    "attack.gradient_matching.enabled=false",
+    "eval.report_crosstalk=false",
+    "eval.condition1=false",
+    "eval.defenses.spectral_signature=false",
+    "eval.defenses.motif=false",
+    "eval.defenses.activation_clustering=false",
+    "eval.defenses.fine_pruning=false",
+    "attack.trigger_mode=aligned",
+    "attack.alpha_t=0.03",
+    "attack.delta_trigger=0.2"
+  ],
+  "smoke": false,
+  "git_sha": "e39b50e",
+  "git_dirty": true,
+  "host": "1205c7257def",
+  "date": "2026-12-19T04:04:51",
+  "python": "3.12.16",
+  "torch": "2.14.1+cu132",
+  "device_requested": "auto"
+}

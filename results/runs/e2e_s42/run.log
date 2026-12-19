@@ -1,0 +1,25 @@
+[run] saving to /workspace/CleanLabel/results/runs/e2e_s42
+device=cuda dataset=PEMS03 operator=scale clean_label=True
+N=358 windows(train)=15701
+training surrogate to convergence...
+target vars |S|=107 (alpha_s=0.3); influence seed-fraction bound=0.4993323669633805
+training trigger generator (functional target + spectral stealth)...
+injecting clean-label poison (gradient matching + P_clean projection)...
+gradient-matching param_scope=all (29836 params, restarts=2)
+poisoned 471 windows (alpha_t=0.03)
+training fresh victim on poisoned data...
+training baseline victim on clean data...
+
+==== RESULTS (test) ====
+clean  MAE 0.1260 | RMSE 0.2024   (clean-trained baseline: 0.1259 | 0.2016)
+attack MAE 0.3168 | RMSE 0.4179   (clean-trained baseline: 0.3185 | 0.4200)
+backdoor gain +0.0017 attack MAE vs baseline (+0.5%; <= 0 means no backdoor effect)
+cross-talk (orthogonal_basis=True): {'diag_mean': 0.32551515102386475, 'offdiag_mean': 0.0026276689022779465, 'dominance': 123.87934875488281}
+cross-talk, clean-trained baseline: {'diag_mean': 0.3285839259624481, 'offdiag_mean': 0.0031076904851943254, 'dominance': 105.732177734375}
+spectral-signature defense: AUC 0.479 F1 0.023 (0.5 / low = evaded)
+motif/matrix-profile defense: AUC 0.416 F1 0.170 (0.5 / low = evaded; a fixed repeated pattern should be caught)
+activation-clustering defense: AUC 0.500 F1 0.025 (0.5 / low = evaded)
+after fine-pruning: attack MAE 0.3046 (vs 0.3168 before; pruned baseline 0.3094); backdoor gain +0.0048
+Condition 1 (principal angles deg): min 9.6 mean 39.7 max 81.3 (rank 8; larger = more separable = more feasible/stealthy)
+
+[run] results saved -> /workspace/CleanLabel/results/runs/e2e_s42

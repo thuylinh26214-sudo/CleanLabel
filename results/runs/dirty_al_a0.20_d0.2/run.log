@@ -1,0 +1,17 @@
+[run] saving to /workspace/CleanLabel/results/runs/dirty_al_a0.20_d0.2
+device=cuda dataset=PEMS03 operator=scale clean_label=False
+N=358 windows(train)=15701
+training surrogate to convergence...
+target vars |S|=107 (alpha_s=0.3); influence seed-fraction bound=0.4993323669633805
+injecting clean-label poison (gradient matching + P_clean projection)...
+gradient-matching param_scope=all (29836 params, restarts=2)
+poisoned 3140 windows (alpha_t=0.2)
+training fresh victim on poisoned data...
+training baseline victim on clean data...
+
+==== RESULTS (val) ====
+clean  MAE 0.1337 | RMSE 0.2060   (clean-trained baseline: 0.1327 | 0.2049)
+attack MAE 0.2862 | RMSE 0.3981   (clean-trained baseline: 0.3205 | 0.4350)
+backdoor gain +0.0343 attack MAE vs baseline (+10.7%; <= 0 means no backdoor effect)
+
+[run] results saved -> /workspace/CleanLabel/results/runs/dirty_al_a0.20_d0.2

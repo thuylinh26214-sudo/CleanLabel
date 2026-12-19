@@ -1,0 +1,4 @@
+[run] saving to /workspace/CleanLabel/results/runs/front_d0.2
+device=cuda dataset=PEMS03 operator=scale clean_label=True
+N=358 windows(train)=15701
+training surrogate to convergence...

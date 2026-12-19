@@ -1,0 +1,16 @@
+{
+  "tag": "e2e_s42",
+  "config": "configs/paperA.yaml",
+  "overrides": [
+    "train.seed=42",
+    "attack.trigger_mode=generator"
+  ],
+  "smoke": false,
+  "git_sha": "e39b50e",
+  "git_dirty": true,
+  "host": "1205c7257def",
+  "date": "2026-12-19T02:15:58",
+  "python": "3.12.16",
+  "torch": "2.14.1+cu132",
+  "device_requested": "auto"
+}

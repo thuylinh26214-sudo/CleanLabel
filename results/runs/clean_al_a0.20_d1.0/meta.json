@@ -1,0 +1,17 @@
+{
+  "tag": "clean_al_a0.20_d1.0",
+  "config": "configs/paperA.yaml",
+  "overrides": [
+    "attack.trigger_mode=aligned",
+    "attack.alpha_t=0.20",
+    "attack.delta_trigger=1.0"
+  ],
+  "smoke": false,
+  "git_sha": "e39b50e",
+  "git_dirty": true,
+  "host": "1205c7257def",
+  "date": "2026-12-19T04:45:55",
+  "python": "3.12.16",
+  "torch": "2.14.1+cu132",
+  "device_requested": "auto"
+}

@@ -1,0 +1,19 @@
+{
+  "split": "val",
+  "dataset": "PEMS03",
+  "operator": "scale",
+  "clean_label": false,
+  "seed": 42,
+  "alpha_t": 0.03,
+  "alpha_s": 0.3,
+  "n_poison": 471,
+  "clean_mae": 0.13297201693058014,
+  "clean_rmse": 0.20512421429157257,
+  "clean_mae_baseline": 0.13272899389266968,
+  "clean_rmse_baseline": 0.2049187272787094,
+  "attack_mae": 0.3166313171386719,
+  "attack_rmse": 0.43059805035591125,
+  "attack_mae_baseline": 0.32052189111709595,
+  "attack_rmse_baseline": 0.4350183308124542,
+  "backdoor_gain_mae": 0.0038905739784240723
+}
