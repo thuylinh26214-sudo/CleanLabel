@@ -1,9 +1,0 @@
-N = 358 | n = 15701 | |S| = 107 | rate 0.1
-
-== capacity screen on VAL (seed 0, rate 10%, op=scale)
-  hidden= 32 layers=2 base=0.3334 gain= +7.8%  (800s)
-  hidden= 64 layers=2 base=0.3281 gain= +9.4%  (1307s)
-  hidden= 64 layers=3 base=0.3620 gain=+11.2%  (1652s)
-  hidden= 64 layers=4 base=0.3461 gain= +7.1%  (2033s)
-
-[exited with code 0]

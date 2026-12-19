@@ -35,9 +35,11 @@ from src.utils import load_config, apply_smoke, set_seed, resolve_device
 from src.datasets import build_datasets
 from src.victims import build_model
 from src.attack import Attack
+from src.gradient_matching import select_gm_params
 from src.train_victim import train_model, evaluate_clean
 from src.evaluate import attack_success, crosstalk_matrix, crosstalk_summary
-from src.defenses import spectral_signature_scores, fine_prune, motif_scores
+from src.defenses import (spectral_signature_scores, fine_prune, motif_scores,
+                          activation_clustering_scores)
 from torch.utils.data import DataLoader
 
 
@@ -120,12 +122,9 @@ def main():
     if args.out:
         run_dir = args.out
     else:
-        stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-        sha = _git("rev-parse", "--short", "HEAD") or "nogit"
-        dirty = "-dirty" if _git("status", "--porcelain") else ""
-        host = socket.gethostname()
-        run_dir = os.path.join(_REPO, "results", "runs",
-                               f"{stamp}_{host}_{sha}{dirty}_{tag}")
+        # folder = experiment name only; full provenance (date, git sha, host)
+        # is still recorded inside meta.json.
+        run_dir = os.path.join(_REPO, "results", "runs", tag)
     os.makedirs(run_dir, exist_ok=True)
     _logf = open(os.path.join(run_dir, "run.log"), "w", encoding="utf-8")
     sys.stdout = _Tee(sys.__stdout__, _logf)
@@ -174,7 +173,11 @@ def main():
         atk.train_generator(gen_loader, steps_epochs=max(1, cfg.train.epochs // 4))
 
     print("injecting clean-label poison (gradient matching + P_clean projection)...")
-    params = list(surrogate.readout.parameters())      # gradient-matching param slice
+    scope = cfg.attack.gradient_matching.get("param_scope", "all")
+    params = select_gm_params(surrogate, scope)        # gradient-matching param slice
+    print(f"gradient-matching param_scope={scope} "
+          f"({sum(p.numel() for p in params)} params, "
+          f"restarts={cfg.attack.gradient_matching.get('restarts', 1)})")
     clean_train = copy.copy(sets["train"])             # unpoisoned view for the baseline
     clean_train.window_delta, clean_train.window_labels = {}, {}
     poison_idx = atk.inject_clean_label(params)
@@ -244,6 +247,12 @@ def main():
               f"(0.5 / low = evaded; a fixed repeated pattern should be caught)")
         metrics["motif"] = ms
 
+    if cfg.eval.defenses.get("activation_clustering", False):
+        ac = activation_clustering_scores(victim, sets["train"], poison_idx, cfg, device)
+        print(f"activation-clustering defense: AUC {ac['auc']:.3f} F1 {ac['f1']:.3f} "
+              f"(0.5 / low = evaded)")
+        metrics["activation_clustering"] = ac
+
     if cfg.eval.defenses.fine_pruning:
         # prune the baseline too, so the extra tuning epoch is not mistaken
         # for backdoor strength
@@ -258,6 +267,16 @@ def main():
         metrics["attack_mae_pruned"] = am2
         metrics["attack_mae_baseline_pruned"] = bam2
         metrics["backdoor_gain_mae_pruned"] = bam2 - am2
+
+    if cfg.eval.get("condition1", False):
+        # Paper's central quantity: principal angles between the backdoor
+        # (victim-informative) subspace and the spectral-signature detector
+        # subspace. Larger min-angle = the two are separable = attack feasible.
+        c1 = atk.measure_condition1(params)
+        print(f"Condition 1 (principal angles deg): min {c1['min_angle_deg']:.1f} "
+              f"mean {c1['mean_angle_deg']:.1f} max {c1['max_angle_deg']:.1f} "
+              f"(rank {c1['rank']}; larger = more separable = more feasible/stealthy)")
+        metrics["condition1"] = c1
 
     with open(os.path.join(run_dir, "results.json"), "w", encoding="utf-8") as f:
         json.dump(metrics, f, indent=2, default=_jsonable)

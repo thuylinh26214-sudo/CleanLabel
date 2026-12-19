@@ -67,17 +67,24 @@ attack:
   # --- contribution 3: clean-label gradient matching ---
   gradient_matching:
     enabled: true                 # false -> dirty-label ablation (writes the target into labels)
-    steps: 60                     # inner steps crafting delta per restart
-    restarts: 1
+    param_scope: all              # all | last | readout -- slice the poison gradient aligns on;
+                                  # "all" (full Witches' Brew) is much stronger than readout-only
+    steps: 80                     # inner steps crafting delta per restart
+    restarts: 2                   # keep the best of N random inits (escapes bad minima)
     lr: 0.05
 
 victim:
-  model: stgnn                    # stgnn (Paper A primary) | simple_transformer (secondary)
+  model: stgcn                    # stgcn (Paper A primary) | stgnn | simple_transformer
   hidden_dim: 32
   n_layers: 2
 
 surrogate:
-  model: stgnn                    # surrogate used for crafting; keep != one victim to test transfer
+  # Model the ATTACKER crafts the poison on. Default = stgcn = MATCHED (white-box)
+  # setting: surrogate == victim, the strongest case, run this first for the
+  # headline number. Then run TRANSFER (attacker does not know the victim arch):
+  #   same graph-net family, diff conv:  --set surrogate.model=stgnn
+  #   cross-family:                       --set surrogate.model=simple_transformer
+  model: stgcn
   hidden_dim: 32
   n_layers: 2
 
@@ -96,7 +103,9 @@ eval:
     spectral_signature: true      # Tran et al. style outlier detector
     fine_pruning: true
     motif: true                   # matrix-profile detector (ablation 1: catches a fixed repeated pattern)
+    activation_clustering: true    # Chen et al. 2018 -- 2-means on activations (backdoor-specific detector)
   report_crosstalk: true
+  condition1: true                # report principal angles (the paper's central feasibility quantity)
 
 # Fast path for a CPU correctness check (NOT a real experiment).
 smoke:

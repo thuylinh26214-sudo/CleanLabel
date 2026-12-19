@@ -21,7 +21,8 @@ from .trigger_generator import TriggerGenerator
 from .operators import TargetOperator
 from .spectral import spectral_distance
 from .graph_seed import select_seeds, influence_bound
-from .gradient_matching import estimate_clean_subspace, craft_clean_label_delta
+from .gradient_matching import (estimate_clean_subspace, craft_clean_label_delta,
+                                principal_angles_deg, _grad_vec)
 
 
 class Attack:
@@ -187,7 +188,55 @@ class Attack:
                     self.surrogate, x, y_clean, self.trigger_apply, self.operator,
                     self.atk_vars, self.pattern_len, a.delta_input, params,
                     P_clean=P_clean, rho=a.grad_orthogonal.rho,
-                    steps=gm.steps, lr=gm.lr, device=self.device)
+                    steps=gm.steps, lr=gm.lr, restarts=gm.get("restarts", 1),
+                    device=self.device)
             ds.window_delta[i0] = delta.squeeze(0) * ds.std      # back to raw units
 
         return windows
+
+    # ---- central quantity: Condition 1 (principal angles) ----
+    def measure_condition1(self, params, rank=None, max_windows=16):
+        """Principal angles between the backdoor subspace and the detector subspace.
+
+        Backdoor (victim-informative) subspace U_atk: top-r directions of the
+        attack-loss gradient -- what the victim must learn to install the door.
+        Detector subspace P_clean: top-r clean-gradient directions a spectral-
+        signature defense inspects. A LARGE minimum principal angle means the
+        backdoor lives away from the detector -> simultaneously learnable and
+        stealthy (Condition 1 feasible). Returns angles in degrees.
+        """
+        a = self.cfg.attack
+        rank = rank or a.grad_orthogonal.rank
+        ds = self.train_set
+        self.surrogate.eval()
+
+        n_usable = ds.T - ds.len_in - ds.len_out
+        starts = list(range(0, max(1, n_usable), ds.len_in))[:max_windows]
+        G = []
+        for i0 in starts:
+            i1 = i0 + ds.len_in
+            x = ds.normalize(ds.series[:, i0:i1]).unsqueeze(0)
+            y_clean = ds.normalize(ds.series[:, i1:i1 + ds.len_out]).unsqueeze(0)
+            x_trig = self.trigger_apply(x)
+            y_tgt = y_clean.clone()
+            seg = y_clean[:, self.atk_vars, :self.pattern_len].transpose(1, 2)
+            y_tgt[:, self.atk_vars, :self.pattern_len] = self.operator(seg).transpose(1, 2)
+            pred = self.surrogate(x_trig)
+            loss = F.mse_loss(pred[:, self.atk_vars, :self.pattern_len],
+                              y_tgt[:, self.atk_vars, :self.pattern_len])
+            G.append(_grad_vec(loss, params, create_graph=False).detach())
+        G = torch.stack(G, 0)
+        G = G - G.mean(0, keepdim=True)
+        rank = min(rank, G.shape[0] - 1, G.shape[1])
+        _, _, Vh = torch.linalg.svd(G, full_matrices=False)
+        U_atk = Vh[:rank].T                                  # (P, r) backdoor subspace
+
+        loader = DataLoader(ds, batch_size=self.cfg.train.batch_size, shuffle=False)
+        P_clean = estimate_clean_subspace(
+            self.surrogate, loader, params, rank, self.device,
+            max_batches=a.grad_orthogonal.probe_batches)
+
+        angles = principal_angles_deg(U_atk, P_clean)
+        return {"min_angle_deg": float(angles.min()),
+                "mean_angle_deg": float(angles.mean()),
+                "max_angle_deg": float(angles.max()), "rank": int(rank)}
